@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en" data-theme="light"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1240">
-<title>CS Habit Consistency Tracker — v23</title>
+<title>CS Habit Consistency Tracker — v27</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -18,6 +17,8 @@
     --success-bg: #dcfce7;
     --warning: #d97706;
     --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
     --purple: #7c3aed;
     --purple-bg: #f3e8ff;
     --pillar-bg: #eef2ff;
@@ -38,6 +39,8 @@
     --success-bg: rgba(34, 197, 94, 0.16);
     --warning: #f59e0b;
     --warning-bg: rgba(245, 158, 11, 0.15);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.15);
     --purple: #a78bfa;
     --purple-bg: rgba(167, 139, 250, 0.15);
     --pillar-bg: rgba(59, 130, 246, 0.14);
@@ -80,6 +83,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 16px;
   }
 
@@ -104,6 +108,7 @@
   .controls {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
   }
 
@@ -182,6 +187,8 @@
     gap: 14px;
   }
 
+
+
   .kpi-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -190,8 +197,16 @@
     box-shadow: var(--shadow);
   }
 
+  .kpi-card.focus-card {
+    border-left: 4px solid var(--warning);
+  }
+
+  .kpi-card.unstoppable-card {
+    border-left: 4px solid var(--success);
+  }
+
   .kpi-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -200,15 +215,16 @@
   }
 
   .kpi-value {
-    font-size: 1.55rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: var(--text);
+    line-height: 1.25;
   }
 
   .kpi-sub {
     font-size: 0.8rem;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 5px;
   }
 
   /* Table Styling */
@@ -216,6 +232,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     margin-bottom: 14px;
     gap: 10px;
   }
@@ -265,7 +282,7 @@
     left: 0;
     background: var(--card);
     z-index: 2;
-    min-width: 265px;
+    min-width: 245px;
     border-right: 1px solid var(--border);
   }
 
@@ -395,72 +412,19 @@
     color: var(--muted);
   }
 
-  /* Daily Bar Chart */
-  .daily-bars {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 8px;
-    height: 190px;
-    padding-top: 24px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .bar-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    justify-content: flex-end;
-    gap: 6px;
-  }
-
-  .bar-val {
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .bar-track {
-    width: 100%;
-    max-width: 34px;
-    height: 130px;
-    background: var(--card-alt);
-    border-radius: 6px 6px 0 0;
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    width: 100%;
-    background: linear-gradient(180deg, var(--primary), #60a5fa);
-    border-radius: 6px 6px 0 0;
-    transition: height 0.35s ease;
-  }
-
-  .bar-fill.today-bar {
-    background: linear-gradient(180deg, var(--success), #4ade80);
-  }
-
-  .bar-label {
-    font-size: 0.72rem;
-    color: var(--muted);
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  /* Habit Breakdown Horizontal Bars */
+  /* Horizontal Bars (shared for Daily Trend Descending & Habit Breakdown) */
   .habit-bars {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-height: 460px;
+    overflow-y: auto;
+    padding-right: 4px;
   }
 
   .h-row {
     display: grid;
-    grid-template-columns: 195px 1fr 44px;
+    grid-template-columns: 175px 1fr 44px;
     align-items: center;
     gap: 10px;
     font-size: 0.8rem;
@@ -487,6 +451,14 @@
     transition: width 0.35s ease;
   }
 
+  .h-fill.daily-fill {
+    background: linear-gradient(90deg, var(--primary), #60a5fa);
+  }
+
+  .h-fill.today-fill {
+    background: linear-gradient(90deg, var(--success), #4ade80);
+  }
+
   .h-pct {
     text-align: right;
     font-weight: 700;
@@ -498,6 +470,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     font-size: 0.8rem;
     color: var(--muted);
     padding: 4px 4px 12px 4px;
@@ -520,7 +494,7 @@
     <div class="controls">
       <div class="clock-box">
         <span class="pulse-dot"></span>
-        <span id="liveClock">Syncing local time...</span>
+        <span id="liveClock">Sat, 5 Dec, 09:16:00 am</span>
       </div>
       <button class="save-btn" id="saveNowBtn" onclick="forceSave()">Save Now</button>
       <button onclick="toggleTheme()" id="themeBtn">Dark Mode</button>
@@ -556,8 +530,8 @@
   <div class="charts-grid">
     <div class="card chart-card">
       <h3>Daily Anchors Completion Trend</h3>
-      <p>Percentage of valid Daily Anchors completed per day</p>
-      <div class="daily-bars" id="dailyChart"></div>
+      <p>Percentage of valid Daily Anchors completed per day (recent 15 days, latest first)</p>
+      <div class="habit-bars" id="dailyChart"></div>
     </div>
 
     <div class="card chart-card">
@@ -571,9 +545,9 @@
   <div class="card">
     <div class="table-header-row">
       <div>
-        <h2>Rolling Exercise Split &amp; Recovery Tracker</h2>
+        <h2>Rolling Exercise Split Tracker</h2>
         <div style="font-size:0.82rem; color:var(--muted); margin-top:3px;">
-          6-session rolling split (started Nov 20, 2026) — ticking a workout grey-outs remaining sessions in that week
+          4-session rolling strength split (started Nov 20, 2026) — ticking a workout grey-outs remaining sessions in that week
         </div>
       </div>
       <div class="legend">
@@ -593,45 +567,36 @@
   </div>
 
   <div class="footer-bar">
-    <span>Click any valid box to cycle status (⬜ → ✅ → —). Weekly/monthly habits &amp; workouts grey out remaining boxes in the period once ticked.</span>
-    <span id="saveStatus">Ready</span>
+    <span>Click any valid box to cycle status (⬜ → ✅ → —). Workouts grey out remaining boxes in the week once ticked.</span>
+    <span id="saveStatus" style="color: var(--success);">Ready</span>
   </div>
 </div>
 
 <script>
   const NEW_HABITS_START = "2026-11-20";
   const FASTING_START = "2026-11-23";
+  const PLAY_VED_START = "2026-11-30";
   const EXERCISE_START = "2026-11-20";
 
-  // Cadence: "daily" | "weekly" | "monthly"
+  // Daily Anchors list (including Intermittent Fasting & Play with Ved)
   const HABITS = [
-    // Pillar 1: Daily Anchors
-    { id: "h0",  pillar: "Daily Anchors", name: "5:30AM", isNew: true, cadence: "daily" },
+    { id: "h0",  pillar: "Daily Anchors", name: "ब्रह्ममुहूर्तस्य (5:30am)", isNew: true, cadence: "daily" },
     { id: "h1",  pillar: "Daily Anchors", name: "Yoga (Shambhavi)", isNew: false, cadence: "daily" },
-    { id: "h2",  pillar: "Daily Anchors", name: "Gayathri", isNew: false, cadence: "daily" },
+    { id: "h2",  pillar: "Daily Anchors", name: "सन्ध्योपासना", isNew: false, cadence: "daily" },
     { id: "h3",  pillar: "Daily Anchors", name: "Help School prep", isNew: false, cadence: "daily" },
     { id: "h4",  pillar: "Daily Anchors", name: "Morning Walk (Sun)", isNew: false, cadence: "daily" },
     { id: "h5",  pillar: "Daily Anchors", name: "Gym", isNew: false, cadence: "daily" },
     { id: "h6",  pillar: "Daily Anchors", name: "Protein", isNew: false, cadence: "daily" },
     { id: "h7",  pillar: "Daily Anchors", name: "10K+ steps", isNew: false, cadence: "daily" },
-    { id: "h8",  pillar: "Daily Anchors", name: "Son play study", isNew: false, cadence: "daily" },
+    { id: "h8",  pillar: "Daily Anchors", name: "Ved Daily study", isNew: false, cadence: "daily" },
+    { id: "h19", pillar: "Daily Anchors", name: "Play with Ved", isNew: true, startDate: PLAY_VED_START, cadence: "daily" },
     { id: "h9",  pillar: "Daily Anchors", name: "Chia seeds", isNew: false, cadence: "daily" },
     { id: "h10", pillar: "Daily Anchors", name: "Early Dinner walk", isNew: false, cadence: "daily" },
     { id: "h11", pillar: "Daily Anchors", name: "Bedroom NO mobile", isNew: false, cadence: "daily" },
-
-    // Pillar 2: Longevity Rituals
-    { id: "h12", pillar: "Longevity Rituals", name: "Vitamin D (weekly)", isNew: false, cadence: "weekly" },
-    { id: "h13", pillar: "Longevity Rituals", name: "Oil Massage (monthly)", isNew: true, cadence: "monthly" },
-    { id: "h14", pillar: "Longevity Rituals", name: "Research & stay relevant", isNew: true, cadence: "daily" },
-    { id: "h18", pillar: "Longevity Rituals", name: "Fasting", isNew: true, startDate: FASTING_START, cadence: "daily" },
-
-    // Pillar 3: Inner Compass
-    { id: "h15", pillar: "Inner Compass", name: "Gratitude & Appreciation", isNew: true, cadence: "daily" },
-    { id: "h16", pillar: "Inner Compass", name: "Humility & Forgiveness", isNew: true, cadence: "daily" },
-    { id: "h17", pillar: "Inner Compass", name: "Helping Beyond", isNew: true, cadence: "daily" }
+    { id: "h18", pillar: "Daily Anchors", name: "Intermittent Fasting", isNew: true, startDate: FASTING_START, cadence: "daily" }
   ];
 
-  // 6-session rolling exercise routine (started Nov 20, 2026)
+  // 4-session rolling strength split (recovery rows removed)
   const EXERCISES = [
     {
       id: "ex1",
@@ -646,21 +611,9 @@
       cadence: "weekly"
     },
     {
-      id: "ex3",
-      title: "Recovery",
-      detail: "Normal walking",
-      cadence: "weekly"
-    },
-    {
       id: "ex4",
       title: "Legs 45 min strength",
       detail: "+ 15 min elliptical",
-      cadence: "weekly"
-    },
-    {
-      id: "ex5",
-      title: "Recovery",
-      detail: "Elliptical (30 min) + Abs & Core with stretches (30 min)",
       cadence: "weekly"
     },
     {
@@ -671,55 +624,95 @@
     }
   ];
 
-  // Merged full history from Nov 5 through Mon Nov 23, 2026
-  // Fasting added under Longevity Rituals starting Mon Nov 23, 2026 (prior days greyed out)
   // 0 = ⬜ (valid pending), 1 = ✅ (valid done), 2 = — (greyed out / N/A)
   const DEFAULT_DATA = {
-    dates: [
-      "2026-11-23", "2026-11-22", "2026-11-21", "2026-11-20", "2026-11-19",
-      "2026-11-18", "2026-11-17", "2026-11-16", "2026-11-15", "2026-11-14",
-      "2026-11-13", "2026-11-12", "2026-11-11", "2026-11-10", "2026-11-09",
-      "2026-11-06", "2026-11-05"
+    "dates": [
+      "2026-12-05",
+      "2026-12-04",
+      "2026-12-03",
+      "2026-12-02",
+      "2026-12-01",
+      "2026-11-30",
+      "2026-11-29",
+      "2026-11-28",
+      "2026-11-27",
+      "2026-11-26",
+      "2026-11-25",
+      "2026-11-24",
+      "2026-11-23",
+      "2026-11-22",
+      "2026-11-21",
+      "2026-11-20",
+      "2026-11-19",
+      "2026-11-18",
+      "2026-11-17",
+      "2026-11-16",
+      "2026-11-15",
+      "2026-11-14",
+      "2026-11-13",
+      "2026-11-12",
+      "2026-11-11",
+      "2026-11-10",
+      "2026-11-09",
+      "2026-11-06",
+      "2026-11-05"
     ],
-    records: {
-      "2026-11-23": { h0:0, h1:1, h2:0, h3:0, h4:1, h5:1, h6:0, h7:0, h8:0, h9:0, h10:0, h11:0, h12:0, h13:0, h14:0, h18:0, h15:0, h16:0, h17:0, ex1:0, ex2:1, ex3:0, ex4:0, ex5:0, ex6:0 },
-      "2026-11-22": { h0:0, h1:0, h2:1, h3:2, h4:0, h5:0, h6:0, h7:1, h8:0, h9:0, h10:1, h11:0, h12:2, h13:0, h14:0, h18:2, h15:0, h16:0, h17:0, ex1:2, ex2:0, ex3:0, ex4:0, ex5:0, ex6:0 },
-      "2026-11-21": { h0:0, h1:0, h2:0, h3:2, h4:0, h5:0, h6:0, h7:1, h8:0, h9:0, h10:1, h11:0, h12:2, h13:0, h14:0, h18:2, h15:0, h16:0, h17:0, ex1:2, ex2:0, ex3:0, ex4:0, ex5:0, ex6:0 },
-      "2026-11-20": { h0:0, h1:0, h2:0, h3:1, h4:1, h5:1, h6:1, h7:1, h8:1, h9:0, h10:0, h11:0, h12:2, h13:0, h14:0, h18:2, h15:0, h16:0, h17:0, ex1:1, ex2:0, ex3:0, ex4:0, ex5:0, ex6:0 },
-      "2026-11-19": { h0:2, h1:0, h2:0, h3:1, h4:1, h5:0, h6:1, h7:1, h8:1, h9:0, h10:1, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-18": { h0:2, h1:0, h2:0, h3:1, h4:0, h5:1, h6:1, h7:1, h8:2, h9:0, h10:1, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-17": { h0:2, h1:0, h2:0, h3:1, h4:0, h5:0, h6:0, h7:1, h8:0, h9:1, h10:0, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-16": { h0:2, h1:0, h2:0, h3:0, h4:0, h5:0, h6:0, h7:1, h8:0, h9:0, h10:0, h11:0, h12:1, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-15": { h0:2, h1:0, h2:0, h3:2, h4:0, h5:0, h6:0, h7:1, h8:1, h9:0, h10:0, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-14": { h0:2, h1:0, h2:1, h3:2, h4:0, h5:1, h6:1, h7:1, h8:0, h9:1, h10:1, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-13": { h0:2, h1:0, h2:0, h3:0, h4:0, h5:0, h6:0, h7:0, h8:0, h9:1, h10:0, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-12": { h0:2, h1:1, h2:0, h3:1, h4:0, h5:0, h6:1, h7:1, h8:1, h9:0, h10:0, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-11": { h0:2, h1:0, h2:0, h3:0, h4:0, h5:0, h6:0, h7:1, h8:1, h9:0, h10:1, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-10": { h0:2, h1:0, h2:1, h3:0, h4:0, h5:1, h6:1, h7:1, h8:0, h9:0, h10:1, h11:1, h12:1, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-09": { h0:2, h1:0, h2:1, h3:0, h4:0, h5:0, h6:0, h7:0, h8:0, h9:0, h10:0, h11:0, h12:2, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-06": { h0:2, h1:0, h2:0, h3:0, h4:0, h5:0, h6:0, h7:1, h8:1, h9:1, h10:1, h11:0, h12:0, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 },
-      "2026-11-05": { h0:2, h1:0, h2:0, h3:0, h4:0, h5:1, h6:1, h7:1, h8:1, h9:0, h10:1, h11:0, h12:0, h13:2, h14:2, h18:2, h15:2, h16:2, h17:2, ex1:2, ex2:2, ex3:2, ex4:2, ex5:2, ex6:2 }
+    "records": {
+      "2026-12-05": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 0, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 2 },
+      "2026-12-04": { "h0": 0, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 0, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 2 },
+      "2026-12-03": { "h0": 0, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 1, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 2 },
+      "2026-12-02": { "h0": 0, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 0, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 2 },
+      "2026-12-01": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 1, "h5": 0, "h6": 0, "h7": 1, "h8": 1, "h9": 1, "h10": 2, "h11": 0, "h18": 0, "h19": 0, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 2 },
+      "2026-11-30": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 1, "h6": 1, "h7": 1, "h8": 1, "h9": 0, "h10": 1, "h11": 0, "h18": 1, "h19": 1, "ex1": 0, "ex2": 0, "ex4": 0, "ex6": 1 },
+      "2026-11-29": { "h0": 0, "h1": 0, "h2": 0, "h3": 2, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 2, "ex6": 0 },
+      "2026-11-28": { "h0": 0, "h1": 0, "h2": 0, "h3": 2, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 2, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 2, "ex6": 0 },
+      "2026-11-27": { "h0": 0, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 1, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 2, "ex6": 0 },
+      "2026-11-26": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 0, "h6": 1, "h7": 1, "h8": 0, "h9": 0, "h10": 1, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 2, "ex6": 0 },
+      "2026-11-25": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 1, "h6": 0, "h7": 1, "h8": 1, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 1, "ex6": 0 },
+      "2026-11-24": { "h0": 0, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 0, "h19": 2, "ex1": 0, "ex2": 2, "ex4": 2, "ex6": 0 },
+      "2026-11-23": { "h0": 0, "h1": 1, "h2": 0, "h3": 0, "h4": 1, "h5": 1, "h6": 1, "h7": 1, "h8": 0, "h9": 0, "h10": 1, "h11": 0, "h18": 1, "h19": 2, "ex1": 0, "ex2": 1, "ex4": 2, "ex6": 0 },
+      "2026-11-22": { "h0": 0, "h1": 0, "h2": 1, "h3": 2, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 0, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 0, "ex4": 0, "ex6": 0 },
+      "2026-11-21": { "h0": 0, "h1": 0, "h2": 0, "h3": 2, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 0, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 0, "ex4": 0, "ex6": 0 },
+      "2026-11-20": { "h0": 0, "h1": 0, "h2": 0, "h3": 1, "h4": 1, "h5": 1, "h6": 1, "h7": 1, "h8": 1, "h9": 0, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 1, "ex2": 0, "ex4": 0, "ex6": 0 },
+      "2026-11-19": { "h0": 2, "h1": 0, "h2": 0, "h3": 1, "h4": 1, "h5": 0, "h6": 1, "h7": 1, "h8": 1, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-18": { "h0": 2, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 1, "h6": 1, "h7": 1, "h8": 2, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-17": { "h0": 2, "h1": 0, "h2": 0, "h3": 1, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 0, "h9": 1, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-16": { "h0": 2, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-15": { "h0": 2, "h1": 0, "h2": 0, "h3": 2, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 1, "h9": 0, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-14": { "h0": 2, "h1": 0, "h2": 1, "h3": 2, "h4": 0, "h5": 1, "h6": 1, "h7": 1, "h8": 0, "h9": 1, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-13": { "h0": 2, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 1, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-12": { "h0": 2, "h1": 1, "h2": 0, "h3": 1, "h4": 0, "h5": 0, "h6": 1, "h7": 1, "h8": 1, "h9": 0, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-11": { "h0": 2, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 1, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-10": { "h0": 2, "h1": 0, "h2": 1, "h3": 0, "h4": 0, "h5": 1, "h6": 1, "h7": 1, "h8": 0, "h9": 0, "h10": 1, "h11": 1, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-09": { "h0": 2, "h1": 0, "h2": 1, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "h9": 0, "h10": 0, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-06": { "h0": 2, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0, "h7": 1, "h8": 1, "h9": 1, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 },
+      "2026-11-05": { "h0": 2, "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 1, "h6": 1, "h7": 1, "h8": 1, "h9": 0, "h10": 1, "h11": 0, "h18": 2, "h19": 2, "ex1": 2, "ex2": 2, "ex4": 2, "ex6": 2 }
     }
   };
 
-  const STORAGE_KEY = "cs_habit_consistency_live_v1";
+  const STORAGE_KEY = "cs_habit_consistency_live_v3";
+  const LEGACY_STORAGE_KEY = "cs_habit_consistency_live_v2";
   const THEME_KEY = "cs_habit_theme";
   let state = loadState();
+  let lastRenderedDate = getLocalISODate();
 
   function parseLocalDate(isoStr) {
     const [y, m, d] = isoStr.split("-").map(Number);
     return new Date(y, m - 1, d);
   }
 
+  function formatLocalISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   // Monday-based ISO week key (YYYY-MM-DD of that week's Monday)
   function getWeekKey(isoStr) {
     const d = parseLocalDate(isoStr);
-    const day = (d.getDay() + 6) % 7; // Mon = 0 .. Sun = 6
+    const day = (d.getDay() + 6) % 7;
     const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
-    return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+    return formatLocalISO(monday);
   }
 
-  // Month key (YYYY-MM)
   function getMonthKey(isoStr) {
     return isoStr.slice(0, 7);
   }
@@ -736,7 +729,6 @@
     return dateIso < EXERCISE_START;
   }
 
-  // Checks if a weekly or monthly item has already been completed on another day in the same week/month
   function isCompletedElsewhereInPeriod(item, dateIso) {
     if (item.cadence === "weekly") {
       const targetWeek = getWeekKey(dateIso);
@@ -749,7 +741,6 @@
     return false;
   }
 
-  // Single source of truth for whether a habit cell is greyed out / invalid
   function isCellGreyedOut(habit, dateIso) {
     if (isPreStartLocked(habit, dateIso)) return true;
     const v = state.records[dateIso]?.[habit.id] ?? 0;
@@ -758,7 +749,6 @@
     return false;
   }
 
-  // Synchronizes weekly & monthly greyed-out states for both Habits and Exercises
   function normalizePeriodicHabits() {
     HABITS.forEach(h => {
       if (h.cadence === "weekly" || h.cadence === "monthly") {
@@ -795,9 +785,36 @@
     });
   }
 
+  function createBlankDayRecord(dateIso) {
+    const dow = parseLocalDate(dateIso).getDay();
+    const isWeekend = (dow === 0 || dow === 6);
+    const rec = {};
+    HABITS.forEach(h => {
+      if (isPreStartLocked(h, dateIso)) {
+        rec[h.id] = 2;
+      } else if (isWeekend && h.id === "h3") {
+        rec[h.id] = 2;
+      } else if (isCompletedElsewhereInPeriod(h, dateIso)) {
+        rec[h.id] = 2;
+      } else {
+        rec[h.id] = 0;
+      }
+    });
+    EXERCISES.forEach(ex => {
+      if (isExPreStartLocked(dateIso) || isCompletedElsewhereInPeriod(ex, dateIso)) {
+        rec[ex.id] = 2;
+      } else {
+        rec[ex.id] = 0;
+      }
+    });
+    return rec;
+  }
+
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const rawCurrent = localStorage.getItem(STORAGE_KEY);
+      const isMigrating = !rawCurrent;
+      const raw = rawCurrent || localStorage.getItem(LEGACY_STORAGE_KEY) || localStorage.getItem("cs_habit_consistency_live_v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         DEFAULT_DATA.dates.forEach(d => {
@@ -806,7 +823,11 @@
             parsed.records[d] = JSON.parse(JSON.stringify(DEFAULT_DATA.records[d]));
           } else {
             HABITS.forEach(h => {
-              if (parsed.records[d][h.id] === undefined || (parsed.records[d][h.id] === 0 && DEFAULT_DATA.records[d][h.id] !== 0)) {
+              if (
+                parsed.records[d][h.id] === undefined ||
+                (parsed.records[d][h.id] === 0 && DEFAULT_DATA.records[d][h.id] !== 0) ||
+                (isMigrating && h.id === "h19" && d >= PLAY_VED_START)
+              ) {
                 parsed.records[d][h.id] = DEFAULT_DATA.records[d][h.id];
               }
             });
@@ -817,15 +838,6 @@
             });
           }
         });
-
-        if (parsed.records["2026-11-20"] && parsed.records["2026-11-20"].ex1 === 2) {
-          EXERCISES.forEach(ex => {
-            parsed.records["2026-11-20"][ex.id] = DEFAULT_DATA.records["2026-11-20"][ex.id];
-          });
-        }
-        if (parsed.records["2026-11-23"] && parsed.records["2026-11-23"].ex2 === 0) {
-          parsed.records["2026-11-23"].ex2 = 1;
-        }
 
         parsed.dates.forEach(d => {
           HABITS.forEach(h => {
@@ -880,8 +892,7 @@
   }
 
   function getLocalISODate() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return formatLocalISO(new Date());
   }
 
   function formatHeaderDate(isoStr, todayIso) {
@@ -896,35 +907,42 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
+  // Ensures today AND any missed intermediate days since the latest recorded date are added
   function syncTodayColumn() {
     const todayIso = getLocalISODate();
+    let changed = false;
+
+    if (state.dates.length > 0) {
+      const latestRecorded = [...state.dates].sort((a, b) => b.localeCompare(a))[0];
+      if (latestRecorded < todayIso) {
+        let cursor = parseLocalDate(latestRecorded);
+        const end = parseLocalDate(todayIso);
+        cursor.setDate(cursor.getDate() + 1);
+        while (cursor <= end) {
+          const iso = formatLocalISO(cursor);
+          if (!state.dates.includes(iso)) {
+            state.dates.push(iso);
+            state.records[iso] = createBlankDayRecord(iso);
+            changed = true;
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      }
+    }
+
     if (!state.dates.includes(todayIso)) {
       state.dates.unshift(todayIso);
+      state.records[todayIso] = createBlankDayRecord(todayIso);
+      changed = true;
+    }
+
+    if (changed) {
       state.dates.sort((a, b) => b.localeCompare(a));
-      const dow = new Date().getDay();
-      const isWeekend = (dow === 0 || dow === 6);
-      state.records[todayIso] = {};
-      HABITS.forEach(h => {
-        if (isPreStartLocked(h, todayIso)) {
-          state.records[todayIso][h.id] = 2;
-        } else if (isWeekend && h.id === "h3") {
-          state.records[todayIso][h.id] = 2;
-        } else if (isCompletedElsewhereInPeriod(h, todayIso)) {
-          state.records[todayIso][h.id] = 2;
-        } else {
-          state.records[todayIso][h.id] = 0;
-        }
-      });
-      EXERCISES.forEach(ex => {
-        if (isExPreStartLocked(todayIso) || isCompletedElsewhereInPeriod(ex, todayIso)) {
-          state.records[todayIso][ex.id] = 2;
-        } else {
-          state.records[todayIso][ex.id] = 0;
-        }
-      });
       normalizePeriodicHabits();
       saveState(false);
     }
+
+    lastRenderedDate = todayIso;
     renderAll();
   }
 
@@ -968,6 +986,8 @@
   function resetData() {
     if (confirm("Reset tracker back to the baseline? This clears local edits.")) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.removeItem("cs_habit_consistency_live_v1");
       state = JSON.parse(JSON.stringify(DEFAULT_DATA));
       normalizePeriodicHabits();
       syncTodayColumn();
@@ -1004,60 +1024,59 @@
     a.click();
   }
 
-  function renderKPIs(todayIso) {
-    const todayRec = state.records[todayIso] || {};
-    const dailyAnchors = HABITS.filter(h => h.pillar === "Daily Anchors");
-
-    let todayDone = 0, todayValid = 0;
-    dailyAnchors.forEach(h => {
-      if (isCellGreyedOut(h, todayIso)) return;
-      todayValid++;
-      if ((todayRec[h.id] || 0) === 1) todayDone++;
-    });
-
-    let totalDone = 0, totalValid = 0;
-    let stepsDone = 0, stepsValid = 0;
-    const stepsHabit = HABITS.find(h => h.id === "h7");
-
-    state.dates.forEach(d => {
-      const rec = state.records[d] || {};
-      if (stepsHabit && !isCellGreyedOut(stepsHabit, d)) {
-        stepsValid++;
-        if (rec.h7 === 1) stepsDone++;
-      }
-      HABITS.forEach(h => {
+  function getHabitStats() {
+    return HABITS.map(h => {
+      let done = 0, valid = 0;
+      state.dates.forEach(d => {
         if (isCellGreyedOut(h, d)) return;
-        totalValid++;
-        if ((rec[h.id] || 0) === 1) totalDone++;
+        valid++;
+        if ((state.records[d]?.[h.id] || 0) === 1) done++;
       });
+      const pct = valid ? Math.round((done / valid) * 100) : 0;
+      return { ...h, done, valid, pct };
+    });
+  }
+
+  function renderKPIs() {
+    const stats = getHabitStats();
+
+    // Sort ascending by completion percentage (ties broken by fewer done)
+    const leastConsistent = [...stats].sort((a, b) => {
+      if (a.pct !== b.pct) return a.pct - b.pct;
+      return a.done - b.done;
     });
 
-    const overallPct = totalValid ? Math.round((totalDone / totalValid) * 100) : 0;
+    // Sort descending by completion percentage (ties broken by more done)
+    const mostConsistent = [...stats].sort((a, b) => {
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      return b.done - a.done;
+    });
 
-    const vitHabit = HABITS.find(h => h.id === "h12");
-    const vitDoneThisWeek = vitHabit && (todayRec.h12 === 1 || isCompletedElsewhereInPeriod(vitHabit, todayIso));
-    const vitD = vitDoneThisWeek ? "Done This Week" : "Pending This Week";
+    const lowest1 = leastConsistent[0] || { name: "—", pct: 0, done: 0, valid: 0 };
+    const lowest2 = leastConsistent[1] || { name: "—", pct: 0, done: 0, valid: 0 };
+    const best1 = mostConsistent[0] || { name: "—", pct: 0, done: 0, valid: 0 };
+    const best2 = mostConsistent[1] || { name: "—", pct: 0, done: 0, valid: 0 };
 
     document.getElementById("kpiGrid").innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Today's Progress (Daily Anchors)</div>
-        <div class="kpi-value">${todayDone} / ${todayValid}</div>
-        <div class="kpi-sub">${formatShortDate(todayIso)} valid Daily Anchors</div>
+      <div class="kpi-card focus-card">
+        <div class="kpi-label">GET FOCUS #1</div>
+        <div class="kpi-value">${lowest1.name} (${lowest1.pct}%)</div>
+        <div class="kpi-sub">${lowest1.done} of ${lowest1.valid} valid days — primary focus area</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Overall Consistency</div>
-        <div class="kpi-value">${overallPct}%</div>
-        <div class="kpi-sub">${totalDone} of ${totalValid} valid boxes</div>
+      <div class="kpi-card focus-card">
+        <div class="kpi-label">GET FOCUS #2</div>
+        <div class="kpi-value">${lowest2.name} (${lowest2.pct}%)</div>
+        <div class="kpi-sub">${lowest2.done} of ${lowest2.valid} valid days — secondary focus area</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">10K+ Steps Consistency</div>
-        <div class="kpi-value">${stepsDone} / ${stepsValid} Days</div>
-        <div class="kpi-sub">Strongest daily movement anchor</div>
+      <div class="kpi-card unstoppable-card">
+        <div class="kpi-label">BE UNSTOPPABLE #1</div>
+        <div class="kpi-value">${best1.name} (${best1.pct}%)</div>
+        <div class="kpi-sub">${best1.done} of ${best1.valid} valid days — top anchor</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Vitamin D (Weekly)</div>
-        <div class="kpi-value">${vitD}</div>
-        <div class="kpi-sub">Remaining week boxes grey out once done</div>
+      <div class="kpi-card unstoppable-card">
+        <div class="kpi-label">BE UNSTOPPABLE #2</div>
+        <div class="kpi-value">${best2.name} (${best2.pct}%)</div>
+        <div class="kpi-sub">${best2.done} of ${best2.valid} valid days — strong anchor</div>
       </div>
     `;
   }
@@ -1087,7 +1106,7 @@
         const v = (state.records[d] && state.records[d][h.id]) || 0;
 
         if (preLocked || periodLocked) {
-          const tip = preLocked ? `Starts ${formatShortDate(getHabitStartDate(h))}, 2026` : `Already completed for this ${h.cadence === 'weekly' ? 'week' : 'month'}`;
+          const tip = preLocked ? `Starts ${formatShortDate(getHabitStartDate(h))}, 2026` : `Already completed for this period`;
           return `<td class="${d === todayIso ? 'today-col' : ''}">
             <button class="toggle-btn locked" disabled title="${tip}">—</button>
           </td>`;
@@ -1168,10 +1187,14 @@
   }
 
   function renderCharts(todayIso) {
-    const chronoDates = [...state.dates].reverse();
     const dailyAnchors = HABITS.filter(h => h.pillar === "Daily Anchors");
 
-    const dailyHTML = chronoDates.map(d => {
+    // Sort in DESCENDING order of date and only show the recent 15 days
+    const recentDates = [...state.dates]
+      .sort((a, b) => b.localeCompare(a))
+      .slice(0, 15);
+
+    const dailyStats = recentDates.map(d => {
       const rec = state.records[d] || {};
       let done = 0, valid = 0;
       dailyAnchors.forEach(h => {
@@ -1180,44 +1203,40 @@
         if ((rec[h.id] || 0) === 1) done++;
       });
       const pct = valid ? Math.round((done / valid) * 100) : 0;
-      const isToday = d === todayIso;
+      return { dateIso: d, done, valid, pct };
+    });
+
+    const dailyHTML = dailyStats.map(item => {
+      const isToday = item.dateIso === todayIso;
+      const label = isToday ? `${formatShortDate(item.dateIso)} (Today)` : formatHeaderDate(item.dateIso, todayIso);
       return `
-        <div class="bar-col">
-          <span class="bar-val">${pct}%</span>
-          <div class="bar-track" title="${formatShortDate(d)}: ${done}/${valid} Daily Anchors">
-            <div class="bar-fill ${isToday ? 'today-bar' : ''}" style="height: ${Math.max(pct, 4)}%"></div>
+        <div class="h-row">
+          <div class="h-name" title="${label}: ${item.done}/${item.valid} Daily Anchors">${label}</div>
+          <div class="h-track">
+            <div class="h-fill ${isToday ? 'today-fill' : 'daily-fill'}" style="width: ${item.pct}%"></div>
           </div>
-          <span class="bar-label">${formatShortDate(d)}</span>
+          <div class="h-pct">${item.pct}%</div>
         </div>
       `;
     }).join("");
     document.getElementById("dailyChart").innerHTML = dailyHTML;
 
-    const habitHTML = HABITS.map(h => {
-      let done = 0, valid = 0;
-      state.dates.forEach(d => {
-        if (isCellGreyedOut(h, d)) return;
-        valid++;
-        if ((state.records[d]?.[h.id] || 0) === 1) done++;
-      });
-      const pct = valid ? Math.round((done / valid) * 100) : 0;
-      return `
-        <div class="h-row">
-          <div class="h-name" title="${h.name} (${done}/${valid} valid)">${h.name}</div>
-          <div class="h-track">
-            <div class="h-fill" style="width: ${pct}%"></div>
-          </div>
-          <div class="h-pct">${pct}%</div>
+    const habitHTML = getHabitStats().map(h => `
+      <div class="h-row">
+        <div class="h-name" title="${h.name} (${h.done}/${h.valid} valid)">${h.name}</div>
+        <div class="h-track">
+          <div class="h-fill" style="width: ${h.pct}%"></div>
         </div>
-      `;
-    }).join("");
+        <div class="h-pct">${h.pct}%</div>
+      </div>
+    `).join("");
     document.getElementById("habitChart").innerHTML = habitHTML;
   }
 
   function renderAll() {
     normalizePeriodicHabits();
     const todayIso = getLocalISODate();
-    renderKPIs(todayIso);
+    renderKPIs();
     renderTable(todayIso);
     renderCharts(todayIso);
     renderExerciseTable(todayIso);
@@ -1240,12 +1259,14 @@
   updateClock();
   setInterval(() => {
     updateClock();
-    syncTodayColumn();
+    if (getLocalISODate() !== lastRenderedDate) {
+      syncTodayColumn();
+    }
   }, 1000);
   syncTodayColumn();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) syncTodayColumn();
   });
 </script>
-</body>
-</html>
+
+</body></html>
